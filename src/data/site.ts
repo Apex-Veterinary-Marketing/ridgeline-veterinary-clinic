@@ -80,32 +80,39 @@ export interface SiteInfo {
 // so components/pages have something real to render while the skeleton is
 // being built and reviewed.
 export const siteInfo: SiteInfo = {
-  practiceName: "[Practice Name]",
-  phoneNumber: "(000) 000-0000",
-  email: "hello@example.com",
-  address: "123 Main St",
-  addressLine2: "[City, ST 00000]",
-  bookingUrl: "/appointment-request",
-  bookingLabel: "Book Now",
-  cityState: "[City, ST]",
-  hours: "<p>Mon&ndash;Fri: 8am&ndash;6pm<br>Sat: 9am&ndash;1pm<br>Sun: Closed</p>",
-  // Exactly 160 characters — replace during client intake with real copy.
+  practiceName: "Ridgeline Veterinary Clinic",
+  phoneNumber: "(760) 507-1500",
+  // Every tel: link to the practice on the live site dials this number (call tracking).
+  callTrackingNumber: "+17608586121",
+  email: "info@ridgelinevetclinic.com",
+  address: "68100 Ramon Road Suite A7/8",
+  addressLine2: "Cathedral City, CA 92234",
+  addressLocality: "Cathedral City",
+  addressRegion: "CA",
+  postalCode: "92234",
+  addressLink: "https://g.page/ridgeline-vet-clinic?share",
+  // Live "Contact us" / "Contact Us For Availability" buttons go to the contact page.
+  bookingUrl: "/general-requests",
+  bookingLabel: "Contact Us",
+  cityState: "Cathedral City, CA",
+  hours: "<p>Monday - Friday 8am to 5pm<br>Closed from 12pm-1pm for lunch</p>",
+  openingHoursSpecification: [
+    { dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "12:00" },
+    { dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "13:00", closes: "17:00" },
+  ],
+  mapEmbedLink:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3314.8216633029533!2d-116.47514639999999!3d33.81691500000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80db1d86b49ba4f5%3A0xecdbde35345635d8!2sRidgeline Veterinary Clinic!5e0!3m2!1sen!2sar!4v1660054958606!5m2!1sen!2sar",
+  // "How Did We Do?" popup links on the live site.
+  googleReviewsLink: "https://search.google.com/local/writereview?placeid=ChIJ9aSbtIYd24AR2DVWNDXe2-w",
+  facebookReviewsLink: "https://www.facebook.com/ridgelinevetclinic/reviews/?ref=page_internal",
+  yelpReviewLink:
+    "https://www.yelp.com/writeareview/biz/cLDbKnnvS2vDBWq72_M4rA?return_url=%2Fbiz%2FcLDbKnnvS2vDBWq72_M4rA&review_origin=biz-details-war-button",
+  googleRating: 4.8, // live floating Google badge
+  // Google Place ID used by the live floating reviews badge (vetmarketing googlewidget API).
+  googleWidgetId: "ChIJ9aSbtIYd24AR2DVWNDXe2-w",
   footerAbout:
-    "[Practice Name] provides compassionate, high-quality veterinary care for dogs, cats, and other companion animals throughout [City, ST] and the surrounding area.",
-  // Example values — replace during client intake. Kept non-empty (same
-  // reasoning as the other placeholder fields above) so ReputationWidget's
-  // "leave a public review" stage actually has links to render instead of
-  // silently filtering all three out.
-  googleReviewsLink: "https://g.page/r/example/review",
-  facebookReviewsLink: "https://www.facebook.com/example/reviews",
-  yelpReviewLink: "https://www.yelp.com/biz/example",
-  googleRating: 4.8, // example value — matches the real V2 export's placeholder rating
-  googleReviewCount: 120, // example value only, not sourced from anywhere real
-  url: "https://example.com", // REPLACE with the real domain before launch — see the field comment above
-  // Placeholder mark + wordmark (scripts/generate-logo-placeholders.mjs) —
-  // proves Header's crossfade renders end-to-end. REPLACE both with the
-  // client's real logo files before launch (same public/ paths, or update
-  // these to point at new ones).
-  logoWhite: "/logo-white.svg",
-  logoColor: "/logo-color.svg",
+    "Ridgeline Veterinary Clinic proudly serves Cathedral City, Palm Springs and the entire Coachella Valley with high-quality, owner-operated veterinary care.",
+  url: "https://www.ridgelinevetclinic.com",
+  logoWhite: "/images/site/RIDGELINE-2.jpeg",
+  logoColor: "/images/site/RIDGELINE-2.jpeg",
 };

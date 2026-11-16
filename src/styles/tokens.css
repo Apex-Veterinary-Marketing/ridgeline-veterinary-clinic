@@ -44,7 +44,7 @@
 :root {
   /* --- Neutrals & text --------------------------------------------------- */
   --white: #ffffff; /* page/card surface; text on dark */
-  --text: #333333; /* body copy */
+  --text: #484646; /* body copy (live site --text) */
   --text-muted: #606f87; /* captions, meta, placeholders — brand hue, always
                       visibly lighter than --text, AA on every light bg */
   --light-grey: #d1d1d1; /* neutral borders/dividers */
@@ -56,17 +56,17 @@
                           (white text stays AA even over a white page) */
 
   /* --- Brand ------------------------------------------------------------- */
-  --main: #16253c; /* primary brand; headings, links, primary buttons */
-  --main-dark: #070c13; /* darkest brand; footer bg, deep sections, hovers */
-  --main-light: #385f99; /* lighter brand; accents, focus ring, link hover */
-  --main-soft: #394b65; /* muted brand; subtle fills, borders on dark */
-  --cta: #008484; /* the action color: primary CTA buttons (white text is AA on it) */
-  --cta-hover: #00191a; /* CTA hover/pressed */
+  --main: #7d037a; /* = the live --cta-2 purple; the replica CSS uses the live variables, these roles serve skeleton parts (skip link, focus) */ /* primary brand; headings, links, primary buttons */
+  --main-dark: #5e025c; /* darkest brand; footer bg, deep sections, hovers */
+  --main-light: #7a5873; /* lighter brand; accents, focus ring, link hover */
+  --main-soft: #916f8a73; /* muted brand; subtle fills (live site --main-soft) */
+  --cta: #fad6ff; /* the action color (live site --cta, light pink) */
+  --cta-hover: #f8ebfb; /* CTA hover/pressed */
 
   /* --- Translucent siblings & effects ------------------------------------ */
   --white-o85: #ffffffd9; /* white @85% — text on dark, glass panels */
-  --main-o50: #16253c80; /* --main @50% — image scrims, tinted overlays */
-  --main-soft-o50: #394b6580; /* --main-soft @50% */
+  --main-o50: #7d037a80; /* --main @50% — image scrims, tinted overlays */
+  --main-soft-o50: #916f8a80; /* --main-soft @50% */
   --overlay-color: #00000080; /* black @50% — modal/hero scrim */
   --shadow: #0000001a; /* black @10% — the shadow COLOR (see --shadow-* below) */
 
@@ -78,7 +78,7 @@
    * ---------------------------------------------------------------------- */
   --heading: var(--main); /* h1-h6 color */
   --on-main: var(--white); /* text/icons on --main surfaces */
-  --on-cta: var(--white); /* text/icons on --cta buttons. The generator sets this
+  --on-cta: var(--main-dark); /* text/icons on --cta buttons. The generator sets this
                             to --main-dark instead when the brand accent is too
                             light for white text. */
   --focus-ring: var(--main-light); /* :focus-visible outline color */
@@ -107,7 +107,7 @@
   --space-2xl: 4rem;
 
   /* Type */
-  --font-body: "Inter", system-ui, sans-serif; /* loaded by styles/fonts.css — per-client: swap both, see that file */
+  --font-body: "Varela Round", sans-serif; /* loaded by styles/fonts.css — per-client: swap both, see that file */
   --font-heading: var(--font-body);
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -176,4 +176,110 @@
   --color-warning: #92400e; /* amber-800ish — warning text/icon */
   --color-warning-bg: #fef3c7; /* amber-100ish — warning background */
   --color-warning-code-bg: #00000014; /* black @8% — inline <code> highlight inside a warning */
+
+  /* --- Webflow replica: the live site's own variable collection --------
+     (ridgelinevetclinic.com predates the agency "Base" collection; its
+     --text/--white/--cta/--main-soft are mirrored in Tier 1 above, the rest
+     verbatim here — used by styles/site-webflow.css) */
+  --main-blue: #916f8a;
+  --cta-2: #7d037a;
+  --blue-10: #beceb933;
+  --black: #00000080;
+  --salmon: #f95f5f;
+
+  /* --- Webflow replica: motion ------------------------------------------- */
+  --motion-duration-slide: 500ms; /* Webflow slider slide duration (data-duration="500") */
+  --motion-duration-nav: 400ms; /* Webflow mobile-menu slide (data-duration="400") */
+  --motion-duration-800: 800ms; /* live .w-* background-color fade (800ms) */
+  --motion-duration-rm: 250ms; /* IX2 RM Open: review card fade/scale-in */
+  --motion-duration-ix: 1000ms; /* Webflow IX2 entrance (1000ms outQuart) */
+  --motion-ease-webflow: cubic-bezier(0.25, 0.1, 0.25, 1); /* Webflow default "ease" curve */
+  --motion-ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1); /* Webflow outQuart */
+  --motion-ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06); /* Webflow easeInQuint */
+  --motion-ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19); /* Webflow easeInCubic */
+  --motion-ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335); /* Webflow easeInCirc */
+  --motion-duration-jello: 1100ms; /* IX2 jello: 100ms skew to -12deg, 1000ms outElastic back */
+  --motion-duration-0: 0s; /* instant switch (e.g. visibility after a fade) */
+  --motion-ease-linear: linear;
+  --motion-duration-instant: 100ms; /* IX2 100ms steps (gallery hover overlay) */
+  --motion-ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22); /* Webflow inQuart */
+  --motion-ease-in: cubic-bezier(0.42, 0, 1, 1); /* Webflow easeIn */
+  --motion-ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1); /* Webflow easeInOutCubic */
+  --ix-distance: 100px; /* IX2 entrance travel */
+
+  /* --- Webflow replica: every other literal color in the live stylesheet --
+     (generated by scripts/webflow-replica/convert-css.mjs; name = its hex) */
+  --wf-000000: #000000;
+  --wf-0000001a: #0000001a;
+  --wf-00000026: #00000026;
+  --wf-00000033: #00000033;
+  --wf-0000004d: #0000004d;
+  --wf-00000057: #00000057;
+  --wf-00000059: #00000059;
+  --wf-0000006e: #0000006e;
+  --wf-00000073: #00000073;
+  --wf-000000d9: #000000d9;
+  --wf-00000a: #00000a;
+  --wf-00aeef00: #00aeef00;
+  --wf-00aeef6e: #00aeef6e;
+  --wf-09304d33: #09304d33;
+  --wf-09304d80: #09304d80;
+  --wf-09304d99: #09304d99;
+  --wf-110416: #110416;
+  --wf-122e4f: #122e4f;
+  --wf-1474e5: #1474e5;
+  --wf-1818183d: #1818183d;
+  --wf-1877f2: #1877f2;
+  --wf-2c5f85: #2c5f85;
+  --wf-2e2e2e: #2e2e2e;
+  --wf-333333: #333333;
+  --wf-404040: #404040;
+  --wf-447cdb: #447cdb;
+  --wf-46769e: #46769e;
+  --wf-4e9fd8: #4e9fd8;
+  --wf-545455: #545455;
+  --wf-5e025c: #5e025c; /* cookie-notice button hover (live footer custom code) */
+  --wf-5f67f9: #5f67f9;
+  --wf-60809e: #60809e;
+  --wf-63636300: #63636300;
+  --wf-666f77: #666f77;
+  --wf-6b8c3b: #6b8c3b;
+  --wf-730370: #730370;
+  --wf-773e6b: #773e6b;
+  --wf-7d037a5c: #7d037a5c;
+  --wf-81157e: #81157e;
+  --wf-8fb1df6e: #8fb1df6e;
+  --wf-991135: #991135;
+  --wf-9bbce84a: #9bbce84a;
+  --wf-a2cbd4: #a2cbd4;
+  --wf-b484aa: #b484aa;
+  --wf-b962a7: #b962a7;
+  --wf-be0101: #be0101;
+  --wf-bf214b: #bf214b;
+  --wf-c49462: #c49462;
+  --wf-c5c5c5: #c5c5c5;
+  --wf-d2a87b: #d2a87b;
+  --wf-dbe5ee: #dbe5ee;
+  --wf-dbe7ff: #dbe7ff;
+  --wf-dfd6ef: #dfd6ef;
+  --wf-e2e2e2: #e2e2e2;
+  --wf-e8f1ff: #e8f1ff;
+  --wf-eb4335: #eb4335;
+  --wf-ecedf6: #ecedf6;
+  --wf-eff5ff: #eff5ff;
+  --wf-f00909: #f00909;
+  --wf-f0810b: #f0810b;
+  --wf-f2f2f233: #f2f2f233;
+  --wf-f3f3f3: #f3f3f3;
+  --wf-f72f51: #f72f51;
+  --wf-f7f7f7: #f7f7f7;
+  --wf-f8ebfb: #f8ebfb;
+  --wf-ff0000: #ff0000;
+  --wf-ff8c00: #ff8c00;
+  --wf-fff8f0: #fff8f0;
+  --wf-ffffff33: #ffffff33;
+  --wf-ffffff66: #ffffff66;
+  --wf-ffffff87: #ffffff87;
+  --wf-ffffffa6: #ffffffa6;
+  --wf-ffffffd9: #ffffffd9;
 }

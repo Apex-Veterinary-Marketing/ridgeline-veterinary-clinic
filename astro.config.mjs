@@ -63,4 +63,24 @@ export default defineConfig({
   // sitemap() lists every route; singleSitemap turns that into /sitemap.xml,
   // which robots.txt (src/pages/robots.txt.ts) points to.
   integrations: [sitemap(), singleSitemap],
+  // Old ridgelinevetclinic.com (Webflow) URLs that don't exist on this build.
+  // These emit meta-refresh pages; public/_redirects serves the same as real
+  // 301s on Cloudflare — keep the two in sync.
+  redirects: {
+    // Webflow published an empty page for each Doctors item and the one blog
+    // Category (the templates were never designed); the doctors are on Meet The
+    // Team, the posts on the blog.
+    "/doctors/dr-reedy": "/meet-the-team",
+    "/doctors/dr-leigh-kirk": "/meet-the-team",
+    "/doctors/dr-peter-eddy": "/meet-the-team",
+    "/categories/health": "/blog",
+    // Webflow slugs with a double hyphen (the blog contract allows single hyphens only).
+    "/blog/january--5-winter-care-tips-to-keep-your-pets-safe-and-comfortable": "/blog/january-5-winter-care-tips-to-keep-your-pets-safe-and-comfortable",
+    "/blog/january--common-pet-poisons-to-avoid-protect-your-pets": "/blog/january-common-pet-poisons-to-avoid-protect-your-pets",
+    // Drafted on Webflow (404 there) but still linked from a hidden button on
+    // General Information Request.
+    "/make-an-appointment": "/general-requests",
+    // The skeleton's standalone review page (used in PIM links) → the live one.
+    "/how-did-we-do": "/howd-we-do",
+  },
 });

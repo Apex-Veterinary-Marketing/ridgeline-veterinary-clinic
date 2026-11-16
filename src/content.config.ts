@@ -13,6 +13,7 @@ const doctors = defineCollection({
       secondaryImage: image().optional(),
       showOnHome: z.boolean().default(false),
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
     }),
 });
 
@@ -25,6 +26,8 @@ const staff = defineCollection({
       image: image().optional(),
       bio: z.string().optional(), // rich text
       imageAltText: z.string().optional(),
+      secondPosition: z.string().optional(), // Webflow "Second Position" (e.g. a credential)
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
     }),
   // NOTE: Staff's real Webflow schema is a strict subset of Doctors' — no
   // bioShort, no secondaryImage, no showOnHome. Don't assume the two are
@@ -111,6 +114,8 @@ const blog = defineCollection({
       sources: z.array(z.object({ text: z.string(), url: z.string().url() })).default([]),
       featured: z.boolean().default(false),
       monthLabel: z.string().optional(), // legacy display override for the date
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live tie-break sort)
+      publishedOn: z.coerce.date().optional(), // Webflow "Published On" — the date the live post page shows (Arizona time)
     }),
 });
 

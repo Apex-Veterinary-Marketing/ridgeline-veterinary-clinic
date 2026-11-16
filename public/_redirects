@@ -1,0 +1,11 @@
+# Real 301s for old ridgelinevetclinic.com (Webflow) URLs, served by Cloudflare
+# Workers static assets. Mirrors `redirects` in astro.config.mjs (which only
+# emits meta-refresh pages) — keep the two in sync.
+/doctors/dr-reedy /meet-the-team 301
+/doctors/dr-leigh-kirk /meet-the-team 301
+/doctors/dr-peter-eddy /meet-the-team 301
+/categories/health /blog 301
+/make-an-appointment /general-requests 301
+/how-did-we-do /howd-we-do 301
+/blog/january--5-winter-care-tips-to-keep-your-pets-safe-and-comfortable /blog/january-5-winter-care-tips-to-keep-your-pets-safe-and-comfortable 301
+/blog/january--common-pet-poisons-to-avoid-protect-your-pets /blog/january-common-pet-poisons-to-avoid-protect-your-pets 301

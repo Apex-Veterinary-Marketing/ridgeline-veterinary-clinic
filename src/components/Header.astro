@@ -1,283 +1,161 @@
 ---
-// Sitewide fixed header. Generalized from the real V2 Webflow export's
-// header.html (utility bar + primary nav with a Services flyout) — see
-// Skeleton-Build-Spec.md §6. The Services dropdown is fully dynamic
-// (one flyout per live service category) rather than hardcoding category
-// names the way the V2 source does, since Skeleton has no fixed category
-// list.
-//
-// Scroll-state color system (2026-09-08, real visual ref: ref1.jpg):
-// always sticky (position: fixed); default state is transparent
-// background + white text/icons/logo, meant to sit over a hero/banner's
-// dark overlay (see Hero.astro / PageHeaderBanner.astro, both padded to
-// render full-bleed behind this header rather than pushed below it);
-// past a small scroll threshold, .header gets is-scrolled (JS below),
-// which flips to a white background + dark text/icons/logo. The "Book
-// Now" CTA button stays solid-colored in both states — it's a button, not
-// a nav link. The mobile slide-out menu panel is exempted from the
-// swap (forced dark-on-white always, see the max-width:900px block) since
-// it's a full solid panel, not part of the transparent top bar.
-//
-// Logo: site.logoWhite/logoColor (src/data/site.ts) stack and crossfade
-// with the same scroll state, the classic two-image-variant technique.
-// Only one configured → shown plain, no crossfade. Neither configured →
-// falls back to text, which still participates in the color swap.
+// Sitewide header: exact replica of the live ridgelinevetclinic.com Webflow
+// navbar (top bar with phone/email/socials + logo, menu and the Forms / Price
+// List buttons). Markup and class names are the Webflow ones 1:1 (styles:
+// styles/site-webflow.css). Behaviour webflow.js gives the live site lives in
+// NavRuntime.astro: the menu collapses into the MENU button at ≤991px
+// (data-collapse="medium"), dropdowns (incl. the nested Dental Care / Surgery
+// ones) open on click, and w--current marks links to the current page.
 import { getSiteInfo } from "../lib/data/site";
-import { getAllServiceCategories } from "../lib/data/serviceCategories";
-import { getServicesByCategory } from "../lib/data/services";
-import { getAllSocialLinks } from "../lib/data/socialLinks";
-import { SOCIAL_ICON_CLASSES, SOCIAL_LABELS } from "../lib/icons/social";
 import { phoneHref } from "../lib/utils/phone";
-import { BLOG_BASE } from "../lib/data/blog";
 
 const site = await getSiteInfo();
-const categories = await getAllServiceCategories();
-const servicesByCategory = await Promise.all(
-  categories.map(async (category) => ({
-    category,
-    services: await getServicesByCategory(category.id),
-  }))
-);
-const socialLinks = await getAllSocialLinks();
+const tel = phoneHref(site);
+const mailto = `mailto:${site.email}`;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isHome = path === "/";
 ---
 
-<header class="header" data-header>
-  <div class="header__utility">
-    <div class="header__utility-inner">
-      <div class="header__contact-info">
-        {site.address && (
-          <span class="header__utility-item header__utility-item--address">
-            {site.address}{site.addressLine2 ? `, ${site.addressLine2}` : ""}
-          </span>
-        )}
-        {site.phoneNumber && (
-          <a class="header__utility-item header__utility-item--phone" href={phoneHref(site)}>
-            {site.phoneNumber}
-          </a>
-        )}
-      </div>
-      <div class="header__utility-actions">
-        {socialLinks.map((social) => (
-          <a
-            class="header__social-link"
-            href={social.data.link}
-            aria-label={SOCIAL_LABELS[social.data.icon]}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <i class={SOCIAL_ICON_CLASSES[social.data.icon]} aria-hidden="true"></i>
-          </a>
-        ))}
-        {site.bookingUrl && <a class="header__cta" href={site.bookingUrl}>{site.bookingLabel || "Book Now"}</a>}
-      </div>
-    </div>
-  </div>
-
-  <nav class="header__nav" aria-label="Primary">
-    <div class="header__nav-inner">
-      <button class="header__menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-menu">
-        <span class="header__menu-toggle-bar" aria-hidden="true"></span>
-        <span class="header__menu-toggle-bar" aria-hidden="true"></span>
-        <span class="header__menu-toggle-bar" aria-hidden="true"></span>
-        <span class="sr-only">Menu</span>
-      </button>
-
-      <a class="header__logo" href="/" aria-label={site.practiceName}>
-        {site.logoWhite && site.logoColor ? (
-          <span class="header__logo-stack">
-            <img class="header__logo-image header__logo-image--white" src={site.logoWhite} alt={site.practiceName} />
-            <img class="header__logo-image header__logo-image--color" src={site.logoColor} alt={site.practiceName} />
-          </span>
-        ) : site.logoWhite || site.logoColor ? (
-          <img class="header__logo-image" src={site.logoWhite || site.logoColor} alt={site.practiceName} />
-        ) : (
-          <span class="header__logo-text">{site.practiceName}</span>
-        )}
-      </a>
-
-      <ul class="header__menu" id="primary-menu" data-menu>
-        <li class="header__menu-item"><a class="header__menu-link" href="/">Home</a></li>
-
-        <li class="header__menu-item header__menu-item--dropdown">
-          <button class="header__menu-link header__dropdown-toggle" type="button" data-dropdown-toggle aria-expanded="false">
-            About <span class="header__caret" aria-hidden="true"></span>
-          </button>
-          {/* Fixed slot: keep all three items through any redesign (a redesign
-              once dropped How'd We Do?, the only way to open the reputation
-              widget). Rename or re-route items; don't remove them. */}
-          <ul class="header__dropdown-menu">
-            <li><a href="/meet-the-team">Meet the Team</a></li>
-            <li><a href="/photo-gallery">Photo Gallery</a></li>
-            <li><button type="button" class="header__dropdown-link-button" data-modal-target="reputation-widget">How'd We Do?</button></li>
-          </ul>
-        </li>
-
-        <li class="header__menu-item header__menu-item--dropdown">
-          <button class="header__menu-link header__dropdown-toggle" type="button" data-dropdown-toggle aria-expanded="false">
-            Services <span class="header__caret" aria-hidden="true"></span>
-          </button>
-          <ul class="header__dropdown-menu header__dropdown-menu--services">
-            {servicesByCategory.map(({ category, services }) => (
-              <li class="header__dropdown-item header__dropdown-item--has-submenu">
-                <button type="button" class="header__submenu-toggle" data-dropdown-toggle aria-expanded="false">
-                  {category.data.name} <span class="header__caret" aria-hidden="true"></span>
-                </button>
-                <ul class="header__submenu">
-                  {services.map((service) => (
-                    <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-            <li class="header__dropdown-item header__dropdown-item--all"><a href="/services">All Services</a></li>
-          </ul>
-        </li>
-
-        <li class="header__menu-item header__menu-item--dropdown">
-          <button class="header__menu-link header__dropdown-toggle" type="button" data-dropdown-toggle aria-expanded="false">
-            For Pet Owners <span class="header__caret" aria-hidden="true"></span>
-          </button>
-          <ul class="header__dropdown-menu">
-            <li><a href="/faq">FAQs</a></li>
-            <li><a href="/online-forms">New Patient Forms</a></li>
-            <li><a href={BLOG_BASE}>Our Blog</a></li>
-          </ul>
-        </li>
-
-        <li class="header__menu-item"><a class="header__menu-link" href="/contact-us">Contact</a></li>
-      </ul>
-
-      {site.phoneNumber && (
-        <a class="header__mobile-call" href={phoneHref(site)} aria-label={`Call us at ${site.phoneNumber}`}>
-          <span aria-hidden="true">&#128222;</span>
-        </a>
-      )}
-    </div>
-  </nav>
-</header>
-
-<style>
-  .header {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 50;
-    background: var(--header-bg);
-    box-shadow: none;
-    transition: background-color var(--motion-duration-slow) var(--motion-ease), box-shadow var(--motion-duration-slow) var(--motion-ease);
-    color: var(--header-fg);
-  }
-  .header.is-scrolled {
-    --header-bg: var(--white);
-    --header-fg: var(--heading);
-    box-shadow: var(--shadow-header);
-  }
-
-  .header__utility { font-size: var(--font-size-sm); }
-  .header__utility-inner { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xs) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
-  .header__contact-info { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
-  .header__utility-item { color: inherit; text-decoration: none; }
-  /* Address is address+addressLine2 joined into one string (see markup) —
-     force it to stay on one line rather than wrapping mid-address if the
-     combined string is long and the utility bar is narrow. */
-  .header__utility-item--address { white-space: nowrap; }
-  .header__utility-actions { display: flex; align-items: center; gap: var(--space-sm); }
-  .header__social-link { color: inherit; display: inline-flex; font-size: 1.1rem; }
-  .header__cta { display: inline-block; background: var(--cta); color: var(--on-cta); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
-  .header__cta:hover { background: var(--cta-hover); }
-
-  .header__nav-inner { max-width: var(--container-max); margin-inline: auto; padding: var(--space-sm) var(--space-md); display: flex; align-items: center; gap: var(--space-lg); }
-  .header__logo { display: inline-flex; margin-inline-end: auto; text-decoration: none; color: inherit; }
-  .header__logo:visited { color: inherit; }
-  .header__logo-text { font-weight: 700; font-size: var(--font-size-lg); color: inherit; }
-  .header__logo-stack { position: relative; display: inline-block; block-size: var(--logo-height); }
-  .header__logo-stack .header__logo-image { display: block; block-size: var(--logo-height); inline-size: auto; transition: opacity var(--motion-duration-slow) var(--motion-ease); }
-  .header__logo-stack .header__logo-image--color { position: absolute; inset-block-start: 0; inset-inline-start: 0; opacity: 0; }
-  .header.is-scrolled .header__logo-stack .header__logo-image--white { opacity: 0; }
-  .header.is-scrolled .header__logo-stack .header__logo-image--color { opacity: 1; }
-  .header__logo > .header__logo-image { display: block; block-size: var(--logo-height); inline-size: auto; }
-
-  .header__menu-toggle { display: none; flex-direction: column; gap: 4px; background: none; border: 0; cursor: pointer; padding: var(--space-xs); order: -1; }
-  .header__menu-toggle-bar { width: 22px; height: 2px; background: currentColor; display: block; }
-
-  .header__menu { display: flex; align-items: center; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
-  .header__menu-link { background: none; border: 0; font: inherit; color: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; padding: 0; }
-  .header__caret { width: 0.5em; height: 0.5em; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg); margin-block-start: -0.2em; }
-
-  .header__menu-item--dropdown { position: relative; }
-  .header__dropdown-menu { position: absolute; inset-block-start: 100%; inset-inline-start: 0; min-width: 12rem; background: var(--white); box-shadow: var(--shadow-dropdown); list-style: none; margin: 0; padding: var(--space-xs) 0; display: none; z-index: 10; }
-  .header__dropdown-toggle[aria-expanded="true"] + .header__dropdown-menu,
-  .header__menu-item--dropdown:has(> [aria-expanded="true"]) > .header__dropdown-menu { display: block; }
-  .header__dropdown-menu a,
-  .header__dropdown-link-button { display: block; width: 100%; text-align: start; padding: var(--space-xs) var(--space-md); color: var(--heading); text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; }
-  .header__dropdown-menu a:hover,
-  .header__dropdown-link-button:hover { background: var(--solid-bg); }
-
-  .header__dropdown-item--has-submenu { position: relative; }
-  .header__submenu-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.5em; padding: var(--space-xs) var(--space-md); background: none; border: 0; font: inherit; color: var(--heading); cursor: pointer; text-align: start; }
-  .header__submenu { position: absolute; inset-inline-start: 100%; inset-block-start: 0; min-width: 12rem; background: var(--white); box-shadow: var(--shadow-dropdown); list-style: none; margin: 0; padding: var(--space-xs) 0; display: none; }
-  .header__submenu-toggle[aria-expanded="true"] + .header__submenu { display: block; }
-  .header__submenu a { display: block; padding: var(--space-xs) var(--space-md); color: var(--heading); text-decoration: none; }
-  .header__submenu a:hover { background: var(--solid-bg); }
-
-  /* color:inherit — same fix as .header__logo (2026-09-08): anchors need
-     this explicitly or the browser's default link color (blue/visited-
-     purple) wins over inheritance from --header-fg. Found while testing
-     the callbar/widget layout, unrelated to that but a real bug either way. */
-  .header__mobile-call { display: none; color: inherit; }
-  .header__mobile-call:visited { color: inherit; }
-
-  @media (max-width: 900px) {
-    .header__menu-toggle { display: inline-flex; }
-    .header__contact-info { display: none; }
-    /* The slide-out panel is a solid white sheet regardless of scroll
-       state — force dark-on-white here rather than inheriting --header-fg. */
-    .header__menu { position: fixed; inset-block-start: var(--header-height); inset-inline: 0; inset-block-end: 0; background: var(--white); flex-direction: column; align-items: stretch; padding: var(--space-md); overflow-y: auto; transform: translateX(-100%); transition: transform var(--motion-duration-base) var(--motion-ease); color: var(--heading); }
-    .header__menu.is-open { transform: translateX(0); }
-    .header__dropdown-menu, .header__submenu { position: static; box-shadow: none; padding-inline-start: var(--space-md); }
-    .header__mobile-call { display: inline-flex; align-items: center; justify-content: center; }
-  }
-</style>
-
-<script>
-  const header = document.querySelector("[data-header]");
-  function updateHeaderScrollState() {
-    header?.classList.toggle("is-scrolled", window.scrollY > 10);
-  }
-  updateHeaderScrollState();
-  window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
-
-  document.addEventListener("click", (e) => {
-    if (!(e.target instanceof Element)) return;
-
-    const menuToggle = e.target.closest("[data-menu-toggle]");
-    if (menuToggle) {
-      const menu = document.querySelector("[data-menu]");
-      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
-      menuToggle.setAttribute("aria-expanded", String(!expanded));
-      menu?.classList.toggle("is-open", !expanded);
-      return;
-    }
-
-    const dropdownToggle = e.target.closest("[data-dropdown-toggle]");
-    if (dropdownToggle) {
-      const expanded = dropdownToggle.getAttribute("aria-expanded") === "true";
-      const parentList = dropdownToggle.parentElement?.parentElement;
-      parentList?.querySelectorAll(":scope > li > [data-dropdown-toggle]").forEach((btn) => {
-        if (btn !== dropdownToggle) btn.setAttribute("aria-expanded", "false");
-      });
-      dropdownToggle.setAttribute("aria-expanded", String(!expanded));
-      return;
-    }
-
-    if (!e.target.closest(".header__menu-item--dropdown")) {
-      document.querySelectorAll('[data-dropdown-toggle][aria-expanded="true"]').forEach((btn) => btn.setAttribute("aria-expanded", "false"));
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      document.querySelectorAll('[data-dropdown-toggle][aria-expanded="true"]').forEach((btn) => btn.setAttribute("aria-expanded", "false"));
-    }
-  });
+<div data-collapse="medium" role="banner" class="navbar w-nav" data-header>
+<div class="w-embed w-iframe"></div>
+<div class="div-block-10">
+<div class="container-copy">
+<a href={tel} class="topbar-info w-inline-block">
+<div class="top-bar-icon w-embed"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" viewBox="0 0 513.6 513.6" style="enable-background:new 0 0 513.6 513.6;" xml:space="preserve"> <g> <g> <path fill="currentColor" d="M476.2,365.3l-64.8-64.8c-23.1-23.1-62.4-13.9-71.7,16.2c-6.9,20.8-30.1,32.4-50.9,27.8 c-46.3-11.6-108.7-71.7-120.3-120.3c-6.9-20.8,6.9-43.9,27.8-50.9c30.1-9.3,39.3-48.6,16.2-71.7L147.8,37 c-18.5-16.2-46.3-16.2-62.4,0l-44,43.9C-2.5,127.2,46,249.7,154.7,358.4S386,518,432.3,471.7l43.9-43.9 C492.4,409.3,492.4,381.5,476.2,365.3z" /> </g> </g>
+</svg></div>
+<div><strong class="hide-mobile">{site.phoneNumber}</strong></div></a>
+<a href={mailto} class="topbar-info w-inline-block">
+<div class="code-embed-top w-embed"><svg xmlns="http://www.w3.org/2000/svg" height="auto" viewBox="-6 0 399 399.97427" width="20" fill="currentColor"> <path d="m172.085938 7.867188c12.292968-10.484376 30.371093-10.488282 42.671874-.019532l167.898438 142.171875-167.769531 142.292969c-12.289063 10.480469-30.371094 10.488281-42.667969.015625l-167.902344-142.167969zm-138.597657 392.105468c-7.222656.007813-14.246093-2.367187-19.984375-6.757812l95.703125-97.886719c1.773438-1.78125 2.453125-4.382813 1.78125-6.804687-.671875-2.425782-2.589843-4.300782-5.03125-4.917969-2.4375-.617188-5.019531.121093-6.761719 1.9375l-94.808593 96.972656c-2.566407-4.777344-3.90625-10.117187-3.898438-15.542969v-201.710937l162.679688 137.75c17.515625 14.914062 43.269531 14.902343 60.773437-.023438l162.546875-137.859375v201.84375c.003907 5.445313-1.34375 10.804688-3.925781 15.59375l-95.375-97.039062c-2.714844-2.734375-7.128906-2.761719-9.875-.058594-2.746094 2.699219-2.796875 7.113281-.109375 9.871094l96.226563 97.90625c-5.730469 4.371094-12.738282 6.734375-19.941407 6.726562zm0 0" />
+</svg></div>
+<div class="hide-mobile">{site.email}</div></a>
+<a href={tel} class="social-icon-copy mobile-only w-inline-block">
+<div class="top-bar-icon w-embed"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" viewBox="0 0 513.6 513.6" style="enable-background:new 0 0 513.6 513.6;" xml:space="preserve"> <g> <g> <path fill="currentColor" d="M476.2,365.3l-64.8-64.8c-23.1-23.1-62.4-13.9-71.7,16.2c-6.9,20.8-30.1,32.4-50.9,27.8 c-46.3-11.6-108.7-71.7-120.3-120.3c-6.9-20.8,6.9-43.9,27.8-50.9c30.1-9.3,39.3-48.6,16.2-71.7L147.8,37 c-18.5-16.2-46.3-16.2-62.4,0l-44,43.9C-2.5,127.2,46,249.7,154.7,358.4S386,518,432.3,471.7l43.9-43.9 C492.4,409.3,492.4,381.5,476.2,365.3z" /> </g> </g>
+</svg></div></a>
+<a href={mailto} class="social-icon-copy mobile-only w-inline-block">
+<div class="code-embed-top w-embed"><svg xmlns="http://www.w3.org/2000/svg" height="auto" viewBox="-6 0 399 399.97427" width="20" fill="currentColor"> <path d="m172.085938 7.867188c12.292968-10.484376 30.371093-10.488282 42.671874-.019532l167.898438 142.171875-167.769531 142.292969c-12.289063 10.480469-30.371094 10.488281-42.667969.015625l-167.902344-142.167969zm-138.597657 392.105468c-7.222656.007813-14.246093-2.367187-19.984375-6.757812l95.703125-97.886719c1.773438-1.78125 2.453125-4.382813 1.78125-6.804687-.671875-2.425782-2.589843-4.300782-5.03125-4.917969-2.4375-.617188-5.019531.121093-6.761719 1.9375l-94.808593 96.972656c-2.566407-4.777344-3.90625-10.117187-3.898438-15.542969v-201.710937l162.679688 137.75c17.515625 14.914062 43.269531 14.902343 60.773437-.023438l162.546875-137.859375v201.84375c.003907 5.445313-1.34375 10.804688-3.925781 15.59375l-95.375-97.039062c-2.714844-2.734375-7.128906-2.761719-9.875-.058594-2.746094 2.699219-2.796875 7.113281-.109375 9.871094l96.226563 97.90625c-5.730469 4.371094-12.738282 6.734375-19.941407 6.726562zm0 0" />
+</svg></div></a>
+<a href="https://g.page/ridgeline-vet-clinic?share" target="_blank" class="social-icon-copy w-inline-block"><img src="/images/site/google-white.svg" alt="google icon" class="social-icon-image-copy" /></a>
+<a href="https://www.facebook.com/ridgelinevetclinic" target="_blank" class="social-icon-copy fb-icon w-inline-block"><img src="/images/site/facebook-white.svg" alt="facebook icon" class="social-icon-image-copy" /></a>
+<a href="https://www.instagram.com/ridgelineveterinaryclinic/" target="_blank" class="social-icon-copy w-inline-block">
+<div class="code-embed-3 w-embed"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="20" fill="currentColor"> <g id="object_62_"> <g> <path d="M382.233,512H129.767C58.132,511.919,0.081,453.868,0,382.233V129.767C0.081,58.132,58.132,0.081,129.767,0h252.465 C453.868,0.081,511.919,58.132,512,129.767v252.465C511.919,453.868,453.868,511.919,382.233,512z M129.767,35.345 c-52.123,0.059-94.363,42.299-94.422,94.422v252.465c0.059,52.123,42.299,94.363,94.422,94.422h252.465 c52.123-0.059,94.363-42.299,94.422-94.422V129.767c-0.059-52.123-42.299-94.363-94.422-94.422H129.767z" /> </g> <g> <path d="M256,385.731c-71.648,0-129.731-58.082-129.731-129.731S184.352,126.269,256,126.269S385.731,184.352,385.731,256 c0,0,0,0,0,0C385.65,327.615,327.615,385.65,256,385.731z M256,161.615c-52.128,0-94.386,42.258-94.386,94.386 s42.258,94.386,94.386,94.386s94.386-42.258,94.386-94.386c0,0,0-0.001,0-0.001C350.327,203.897,308.103,161.673,256,161.615 L256,161.615z" /> </g> <g> <path d="M401.226,157.571c-25.845,0-46.796-20.951-46.796-46.796c0-25.845,20.951-46.796,46.796-46.796 c25.845,0,46.796,20.951,46.796,46.796c0,12.411-4.93,24.313-13.706,33.089l0,0C425.56,152.669,413.644,157.605,401.226,157.571z M421.819,131.368L421.819,131.368z M401.226,99.324c-6.324,0-11.451,5.127-11.451,11.451c0,6.324,5.127,11.451,11.451,11.451 c6.324,0,11.451-5.127,11.451-11.451c0-3.037-1.207-5.95-3.355-8.098C407.18,100.523,404.264,99.316,401.226,99.324z" /> </g> </g>
+</svg></div></a></div></div>
+<div class="navbar-wrapper">
+<div>
+<a href="/" aria-current={isHome ? "page" : undefined} class:list={["navbar-brand w-nav-brand", isHome && "w--current"]}>
+<div class="div-block-71"></div><img src="/images/site/RIDGELINE-2.jpeg" id="my-logo" alt="" class="logo-white desktop" /></a></div>
+<nav role="navigation" class="nav-menu w-nav-menu" data-nav-menu>
+<a href="/" class="nav-link w-nav-link">Home</a>
+<div class="nav-link w-dropdown">
+<div class="nav-link-dropdown-toggle w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div class="text-block-9">About </div></div>
+<nav class="dropdown-list w-dropdown-list">
+<a href="#" class="dropdown-link rm-trigger w-dropdown-link">How Did We do?</a>
+<a href="/meet-the-team" class="dropdown-link w-dropdown-link">Our Team</a>
+<a href="/pet-hospital-tour" class="dropdown-link w-dropdown-link">Photo Gallery</a>
+<a href="/careers" class="dropdown-link w-dropdown-link">Careers</a>
+<a href="/howd-we-do" class="dropdown-link w-dropdown-link">How&#x27;d We do?</a></nav></div>
+<div class="nav-link w-dropdown">
+<div class="nav-link-dropdown-toggle w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div class="text-block-8">Services</div></div>
+<nav class="dropdown-list w-dropdown-list">
+<div class="_2-col-menu">
+<div class="dropdown-menu">
+<a href="/services/veterinary-wellness-examinations-in-cathedral-city" class="dropdown-link w-dropdown-link">Wellness Exams</a>
+<a href="/services/puppy-kitten-care" class="dropdown-link w-dropdown-link">Puppy/Kitten Care</a>
+<a href="/services/senior-pet-care-in-cathedral-city" class="dropdown-link w-dropdown-link">Senior Pet Care</a>
+<a href="/services/microchipping-your-pet-in-cathedral-city" class="dropdown-link w-dropdown-link">Microchipping</a>
+<a href="/services/dog-cat-vaccinations-in-cathedral-city" class="dropdown-link w-dropdown-link">Vaccinations</a>
+<a href="/services/pet-laboratory-diagnostics-in-cathedral-city" class="dropdown-link w-dropdown-link">Diagnostic Laboratory</a>
+<a href="/services/pet-digital-veterinary-radiology-in-cathedral-city" class="dropdown-link w-dropdown-link">Digital Radiology</a>
+<a href="/services/veterinary-ultrasounds-in-cathedral-city" class="dropdown-link w-dropdown-link">Ultrasounds</a>
+<a href="/services/shockwave-therapy" class="dropdown-link w-dropdown-link">Shockwave Therapy</a></div>
+<div class="dropdown-menu">
+<a href="/services/pet-electrocardiograms-in-cathedral-city" class="dropdown-link w-dropdown-link">Electrocardiograms</a>
+<div class="dropdown-l2-wrapper w-dropdown">
+<div class="dropdown-link-2 dropdown-l2-link w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-l2-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div>Dental Care</div></div>
+<nav class="dropdown-list-3 w-dropdown-list">
+<a href="/services/dental-care/dog-cat-teeth-cleanings-in-cathedral-city" class="dropdown-link w-dropdown-link">Dental Cleanings</a>
+<a href="/services/dental-care/non-anesthetic-dental-cleanings" class="dropdown-link w-dropdown-link">Non-Anesthetic Dental Cleanings</a>
+<a href="/services/dental-care/veterinary-tooth-extractions-in-cathedral-city" class="dropdown-link w-dropdown-link">Teeth Extractions</a>
+<a href="/services/dental-care/dental-radiographs-in-cathedral-city" class="dropdown-link w-dropdown-link">Dental Radiograph</a></nav></div>
+<div class="dropdown-l2-wrapper w-dropdown">
+<div class="dropdown-link-2 dropdown-l2-link w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-l2-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div>Surgery</div></div>
+<nav class="dropdown-list-3 w-dropdown-list">
+<a href="/services/surgery/spay-neuter-in-cathedral-city" class="dropdown-link w-dropdown-link">Spay &amp; Neuter</a>
+<a href="/services/dental-care/pet-dental-surgery-in-cathedral-city" class="dropdown-link w-dropdown-link">Dental Surgery</a>
+<a href="/services/surgery/pet-internal-surgery-in-cathedral-city" class="dropdown-link w-dropdown-link">Soft Tissue Surgery</a></nav></div>
+<div class="dropdown-wrapper hide w-dropdown">
+<nav class="dropdown-list-2 w-dropdown-list">
+<a href="/services/dental-care/non-anesthetic-dental-cleanings" class="dropdown-link w-dropdown-link">Non-Anesthetic Dental Cleanings</a>
+<a href="/services/dental-care/veterinary-tooth-extractions-in-cathedral-city" class="dropdown-link w-dropdown-link">Teeth Extractions</a></nav></div>
+<a href="/services/pet-euthanasia-in-cathedral-city" class="dropdown-link w-dropdown-link">Euthanasia</a>
+<a href="/services/private-pet-cremation-services-cathedral-city" class="dropdown-link w-dropdown-link">Private/Communal Cremations</a>
+<a href="/services/endoscope" class="dropdown-link w-dropdown-link">Endoscopy</a>
+<a href="/services/stem-cell-therapy-ardent-animal-health" class="dropdown-link w-dropdown-link">Stem Cell Therapy</a>
+<div class="dropdown-wrapper hide w-dropdown">
+<nav class="dropdown-list-2 w-dropdown-list">
+<a href="/services/surgery/spay-neuter-in-cathedral-city" class="dropdown-link w-dropdown-link">Spay &amp; Neuter</a>
+<a href="/services/dental-care/pet-dental-surgery-in-cathedral-city" class="dropdown-link hide w-dropdown-link">Dental Surgery</a>
+<a href="/services/surgery/pet-internal-surgery-in-cathedral-city" class="dropdown-link w-dropdown-link">Soft Tissue Surgery</a></nav></div>
+<div class="dropdown-wrapper hide w-dropdown">
+<div class="nav-link-dropdown-toggle dropdown-link w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-icon secondary w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div>Integrative Medicine</div></div>
+<nav class="dropdown-list-2 w-dropdown-list">
+<a href="/services/dental-care/dog-cat-teeth-cleanings-in-cathedral-city" class="dropdown-link w-dropdown-link">Accupuncture</a>
+<a href="/services/dental-care/veterinary-tooth-extractions-in-cathedral-city" class="dropdown-link w-dropdown-link">Chiropractic Manipulation</a>
+<a href="/services/dental-care/veterinary-tooth-extractions-in-cathedral-city" class="dropdown-link w-dropdown-link">K-Laser</a></nav></div>
+<a href="/services/laser-therapy" class="dropdown-link w-dropdown-link">Laser Therapy</a></div></div></nav></div>
+<div class="nav-link w-dropdown">
+<div class="nav-link-dropdown-toggle w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div class="text-block-10">For Pet Owners</div></div>
+<nav class="dropdown-list w-dropdown-list">
+<a href="/faq" class="dropdown-link w-dropdown-link">FAQs</a>
+<a href="/financial-options" class="dropdown-link w-dropdown-link">Payment Options<br /></a>
+<a href="/price-list" class="dropdown-link w-dropdown-link">Price List<br /></a>
+<a href="/new-client-additional-pet-forms" class="dropdown-link w-dropdown-link">Forms</a>
+<a href="/blog" class="dropdown-link w-dropdown-link">Our Blog</a>
+<a href="/new-client-form" class="dropdown-link hide w-dropdown-link">New Patient Form</a>
+<a href="/additional-pet-form" class="dropdown-link hide w-dropdown-link">Additional Pet Form</a>
+<a href="/patient-records" class="dropdown-link w-dropdown-link">Patient Records</a></nav></div>
+<div class="nav-link w-dropdown">
+<div class="nav-link-dropdown-toggle w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+<div class="dropdown-icon w-icon-dropdown-toggle" aria-hidden="true"></div>
+<div class="text-block-10">Online Pharmacy</div></div>
+<nav class="dropdown-list w-dropdown-list">
+<a href="https://rreedydvm.covetruspharmacy.com/" target="_blank" class="dropdown-link w-dropdown-link">Shop Online Pharmacy</a>
+<a href="/new-client-form" class="dropdown-link hide w-dropdown-link">New Patient Form</a>
+<a href="/additional-pet-form" class="dropdown-link hide w-dropdown-link">Additional Pet Form</a></nav></div>
+<a href="https://rreedydvm.vetsfirstchoice.com/?practice_uuid=427bfdd8-5530-11e6-86e6-0ad28b4792c1" class="nav-link hide w-nav-link">Online Pharmacy</a>
+<a href="/general-requests" class="nav-link w-nav-link">Contact Us</a>
+<a href="https://ridgeline.app.prod.nectar.vet/client-portal" class="nav-link mobile-nav-button w-nav-link">Client Portal</a></nav>
+<a href={tel} class="call-mobile hide w-inline-block">
+<div>Call Now</div></a>
+<div class="menu-button w-nav-button" role="button" tabindex="0" aria-label="menu" aria-expanded="false" data-nav-button>
+<div class="menu-button-text">MENU</div>
+<div class="w-icon-nav-menu"></div></div>
+<div class="nav-actions-wrapper">
+<a href="https://rreedydvm.vetsfirstchoice.com/?practice_uuid=427bfdd8-5530-11e6-86e6-0ad28b4792c1" class="button-cta edit hide w-button">Online Pharmacy</a>
+<a href="https://app.petdesk.com/request-appointment/wellswood-midtown-animal-hospital?placeGuid=a84a9905-c99d-4be1-9dbe-204044cbf7e4&amp;referralCode=2197" target="_blank" class="nav-action-button nav-action-button-red edit hide w-inline-block">
+<div>Online Pharmacy</div></a>
+<div class="div-block">
+<a href="https://rreedydvm.vetsfirstchoice.com/?practice_uuid=427bfdd8-5530-11e6-86e6-0ad28b4792c1" target="_blank" class="nav-action-button nav-action-button-red edit-copy hide w-inline-block">
+<div class="w-embed"><svg id="Solid" fill="currentColor" height="auto" viewBox="0 0 64 64" width="24" xmlns="http://www.w3.org/2000/svg"> <path d="m12.993 29a1 1 0 0 0 1-1v-5h1.541l3.092 3.608-1.414 1.768a1 1 0 0 0 1.562 1.249l1.177-1.471 1.283 1.5a1 1 0 1 0 1.518-1.3l-1.53-1.785 1.552-1.94a1 1 0 0 0 -1.562-1.249l-1.312 1.637-2.111-2.463a3.988 3.988 0 0 0 -1.796-7.554h-3a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1zm1-12h2a2 2 0 0 1 0 4h-2z" /> <path d="m17.993 35h-2a1 1 0 0 0 0 2h2a1 1 0 1 0 0-2z" /> <path d="m10.993 41h7a1 1 0 1 0 0-2h-7a1 1 0 0 0 0 2z" /> <path d="m10.993 45h7a1 1 0 1 0 0-2h-7a1 1 0 0 0 0 2z" /> <path d="m10.993 49h6a1 1 0 1 0 0-2h-6a1 1 0 0 0 0 2z" /> <path d="m13.993 51h-3a1 1 0 0 0 0 2h3a1 1 0 1 0 0-2z" /> <path d="m31.993 35h-10a1 1 0 0 0 0 2h10a1 1 0 1 0 0-2z" /> <path d="m31.993 39h-10a1 1 0 0 0 0 2h10a1 1 0 1 0 0-2z" /> <path d="m31.993 43h-10a1 1 0 0 0 0 2h10a1 1 0 1 0 0-2z" /> <path d="m24.993 47h-3a1 1 0 0 0 0 2h3a1 1 0 1 0 0-2z" /> <path d="m31.993 47h-1a1 1 0 0 0 0 2h1a1 1 0 1 0 0-2z" /> <path d="m20.993 51h-3a1 1 0 0 0 0 2h3a1 1 0 1 0 0-2z" /> <path d="m58.993 36h-11v-10.857l7.1-12.295a2 2 0 0 1 .732 2.732l-2 3.464a1 1 0 0 0 1.733 1l2-3.464a4.006 4.006 0 0 0 -1.465-5.464l.5-.867a3 3 0 0 0 -5.2-3l-3.4 5.891v-5.14a1 1 0 0 0 -1-1h-9.184a3 3 0 0 0 -2.816-2h-3.127a4.006 4.006 0 0 0 -3.873-3h-2a4.006 4.006 0 0 0 -3.873 3h-3.127a3 3 0 0 0 -2.816 2h-9.184a1 1 0 0 0 -1 1v50a1 1 0 0 0 1 1h24.028a4.805 4.805 0 0 0 .437.536 4.952 4.952 0 0 0 6.676.324 2.993 2.993 0 0 0 2.859 2.14h16a3 3 0 0 0 3-3v-15h1a1 1 0 0 0 1-1v-4a3 3 0 0 0 -3-3zm-7.366-25.15.866.5.866.5-9 15.588-1.732-1zm-25.341 45.27a1.023 1.023 0 0 1 -1.414 0 1 1 0 0 1 0-1.415l.707-.705 1.414 1.415zm1.95.878.878-.878.962-.963a5.042 5.042 0 0 0 .024 1.843zm4.636-3.121a2.965 2.965 0 0 1 3.407-.579l-3.979 3.985a3 3 0 0 1 .572-3.406zm4.242 4.243a3.074 3.074 0 0 1 -3.4.568l3.973-3.974a3 3 0 0 1 -.573 3.406zm.879-6.1a4.955 4.955 0 0 0 -6.535.44c-.022.022-.036.048-.057.07a2.986 2.986 0 0 0 -.873-2.07 3.072 3.072 0 0 0 -4.242 0l-1.414 1.414-1.414 1.414a3 3 0 0 0 -.418 3.712h-15.047v-48h8a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3h8v7.607l-5.6 9.7a.987.987 0 0 0 -.095.225l-.858 3a2.275 2.275 0 0 0 .3 1.9l-.613 1.068a1 1 0 1 0 1.732 1l.624-1.079c.05 0 .1.02.151.02a2.278 2.278 0 0 0 1.639-.7l2.171-2.241a1 1 0 0 0 .148-.2l.4-.7v7.4h-7a3 3 0 0 0 -3 3v4a1 1 0 0 0 1 1h1zm16 .975a1 1 0 0 1 -1 1h-2v3h-4v-2.995h-3v-4h3v-3h4v3h3zm6-11h-22v-2.995a1 1 0 0 1 1-1h1v1a1 1 0 0 0 2 0v-1h2v1a1 1 0 0 0 2 0v-1h2v1a1 1 0 0 0 2 0v-1h2v1a1 1 0 0 0 2 0v-1h1a1 1 0 0 1 1 1z" /> <path d="m38.993 17.998h-3v-3h-4v3h-3v4h3v3h4v-3h3z" />
+</svg></div>
+<div>Online Pharmacy</div></a>
+<a href="/new-client-additional-pet-forms" class="nav-action-button nav-action-button-red client-portal w-inline-block">
+<div>Forms</div></a>
+<a href="/price-list" class="nav-action-button nav-action-button-red client-portal w-inline-block">
+<div>Price List</div></a></div></div></div>
+<div class="w-nav-overlay" data-nav-overlay></div>
+</div><script is:inline>
+  // Live site custom code: no right-click "save image" on the logo.
+  document.getElementById("my-logo")?.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 </script>

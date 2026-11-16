@@ -1,21 +1,14 @@
 ---
-// Gets a PageHeaderBanner like every other page (2026-09-08) — not just for
-// consistency, the sitewide header relies on a dark hero/banner behind it
-// to render its default transparent+white-text state legibly; a page with
-// no banner would show transparent-white nav text over a plain white body.
+// 404 — exact replica of the live site's "Not Found" utility page (Webflow
+// page 404): no site header/footer, the centred paw-print graphic, heading and
+// line, on the site's own stylesheet. Cookie notice and GTM as on live.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
 ---
 
-<BaseLayout title="Page Not Found" noindex>
-  <PageHeaderBanner heading="404" />
-  <div class="not-found">
-    <p>Sorry, we couldn't find that page.</p>
-    <a href="/">Back to Home</a>
-  </div>
+<BaseLayout title="Not Found" titleTemplate="full" description="The page you are looking for doesn't exist or has been moved" noindex bare breadcrumb={false}>
+<div class="utility-page-wrap">
+<div class="utility-page-content w-form">
+<img src="/images/site/page-not-found.svg" alt="" />
+<h2>Page Not Found</h2>
+<div>The page you are looking for doesn&#x27;t exist or has been moved</div></div></div>
 </BaseLayout>
-
-<style>
-  .not-found { max-width: 32rem; margin-inline: auto; padding: var(--space-2xl) var(--space-md); text-align: center; }
-  .not-found a { color: var(--main); font-weight: 600; }
-</style>
