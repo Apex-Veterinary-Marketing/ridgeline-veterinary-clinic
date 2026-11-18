@@ -3,10 +3,12 @@
 // footer symbol — link columns (desktop grid + phone grid), the bottom bar,
 // the mobile callbar, the "How Did We Do?" widget (rm-*), the homepage
 // announcement popup (.modal-wrapper-2, shown by WebflowInteractions on pages
-// that pass homePopup) and the floating Google reviews badge. Class names are
+// that pass homePopup) and the floating Google reviews badge. The widget's
+// "What Can We Improve?" step is Gravity Form 908 (replaced the Webflow form). Class names are
 // the Webflow ones 1:1 (styles: styles/site-webflow.css).
 import { getSiteInfo } from "../lib/data/site";
 import { phoneHref } from "../lib/utils/phone";
+import GfEmbed from "./GfEmbed.astro";
 
 const site = await getSiteInfo();
 const tel = phoneHref(site);
@@ -20,7 +22,7 @@ const tel = phoneHref(site);
 <div class="w-layout-grid desktop-grid">
 <div class="footer-column w-node-_8d50fda0-6016-1596-e15b-1d0f67358f43-cf3996c0">
 <div class="footer-title">About Us</div>
-<a href="/meet-the-team" class="footer-link">Meet the Team</a>
+<a href="/meet-the-team" class="footer-link">Meet The Team</a>
 <a href="/pet-hospital-tour" class="footer-link">Photo Gallery</a>
 <a href="#" class="footer-link rm-trigger">How Did We Do?</a></div>
 <div class="footer-column w-node-f84ffb63-4819-13c2-c2f8-ac2161c29dde-cf3996c0">
@@ -77,7 +79,7 @@ const tel = phoneHref(site);
 <div class="mobil-column w-node-_4d4d0ed2-11bd-9ba6-142b-4d5093b54787-cf3996c0">
 <div class="footer-column">
 <div class="footer-title">About Us</div>
-<a href="/meet-the-team" class="footer-link">Meet the Team</a>
+<a href="/meet-the-team" class="footer-link">Meet The Team</a>
 <a href="/pet-hospital-tour" class="footer-link">Photo Gallery</a>
 <a href="#" class="footer-link rm-trigger">How Did We Do?</a></div>
 <div class="space"></div>
@@ -206,27 +208,10 @@ const tel = phoneHref(site);
 <div class="rm-options-description small">Leave a review on <strong class="bold-text">Yelp →</strong></div></a></div></div></div></div>
 <div class="rm-content _3">
 <div class="rm-content-wrapper">
-<div class="w-form">
-<form data-mailto-form data-subject="What Can We Improve? (website feedback)" id="wf-form-Reputation-Management" name="wf-form-Reputation-Management" data-name="Reputation Management" method="get">
 <div class="rm-modal-header">
 <h2 class="rm-title">What Can We Improve?</h2>
 <div class="rm-tagline">Please tell us what we can improve. We love to hear from our clients. Please let us know if there are any areas that you think we could improve upon.</div></div>
-<div class="rm-form-flex">
-<div class="rm-form-column">
-<div class="field-group">
-<input class="text-field w-input" maxlength="256" name="name" data-name="Name" placeholder="Name" type="text" id="name" required="" /></div>
-<div class="field-group">
-<input class="text-field w-input" maxlength="256" name="Phone-Number" data-name="Phone Number" placeholder="Phone Number" type="text" id="Phone-Number" required="" /></div>
-<div class="field-group">
-<input class="text-field w-input" maxlength="256" name="email" data-name="Email" placeholder="Email" type="email" id="email" required="" /></div></div>
-<div class="rm-form-column">
-<div class="field-group">
-<textarea placeholder="Message" maxlength="5000" id="Message" name="Message" data-name="Message" class="textarea w-input"></textarea></div>
-<input type="submit" data-wait="Please wait..." class="submit w-button" value="Submit" /></div></div></form>
-<div class="w-form-done">
-<div>Thank you! Your submission has been received!</div></div>
-<div class="error-message w-form-fail">
-<div>Oops! Something went wrong while submitting the form.</div></div></div></div></div></div></div></div>
+<div class="w-form"><GfEmbed id={908} title="What Can We Improve?" height={560} /></div></div></div></div></div></div>
 <div class="rm-elements">
 <a href="#" class="rm-trigger w-button">How Did We Do ?</a></div></div>
 <div class="modal-wrapper-2 hide" data-home-popup>

@@ -42,15 +42,53 @@ const site = await getSiteInfo();
   .w-mod-js [data-ix="right"]:not(.ix-in) { transform: translate3d(var(--ix-distance), 0, 0); }
   .w-mod-js [data-ix="flip-top"]:not(.ix-in) { transform: rotateX(90deg); }
   .content-block.ix-in.ix-out { opacity: 0; transition: opacity var(--motion-duration-ix) var(--motion-ease-in-quart); }
-  .ix-jello { animation: wf-jello var(--motion-duration-jello) both; }
+  .ix-jello { animation: wf-jello var(--motion-duration-jello) var(--motion-ease-linear) both; }
+  /* Generated from the IX2 curves: 100ms outQuart to -12deg, then 1000ms outElastic back. */
   @keyframes wf-jello {
     0% { transform: none; }
-    9% { transform: skew(-12deg, -12deg); }
-    25% { transform: skew(6deg, 6deg); }
-    40% { transform: skew(-3deg, -3deg); }
-    55% { transform: skew(1.5deg, 1.5deg); }
-    70% { transform: skew(-0.75deg, -0.75deg); }
-    85% { transform: skew(0.35deg, 0.35deg); }
+    2.27% { transform: skew(-8.20deg, -8.20deg); }
+    4.55% { transform: skew(-11.25deg, -11.25deg); }
+    6.82% { transform: skew(-11.95deg, -11.95deg); }
+    9.09% { transform: skew(-12.00deg, -12.00deg); }
+    11.36% { transform: skew(-8.74deg, -8.74deg); }
+    13.64% { transform: skew(-4.24deg, -4.24deg); }
+    15.91% { transform: none; }
+    18.18% { transform: skew(3.00deg, 3.00deg); }
+    20.45% { transform: skew(4.37deg, 4.37deg); }
+    22.73% { transform: skew(4.24deg, 4.24deg); }
+    25% { transform: skew(3.09deg, 3.09deg); }
+    27.27% { transform: skew(1.50deg, 1.50deg); }
+    29.55% { transform: none; }
+    31.82% { transform: skew(-1.06deg, -1.06deg); }
+    34.09% { transform: skew(-1.54deg, -1.54deg); }
+    36.36% { transform: skew(-1.50deg, -1.50deg); }
+    38.64% { transform: skew(-1.09deg, -1.09deg); }
+    40.91% { transform: skew(-0.53deg, -0.53deg); }
+    43.18% { transform: none; }
+    45.45% { transform: skew(0.38deg, 0.38deg); }
+    47.73% { transform: skew(0.55deg, 0.55deg); }
+    50% { transform: skew(0.53deg, 0.53deg); }
+    52.27% { transform: skew(0.39deg, 0.39deg); }
+    54.55% { transform: skew(0.19deg, 0.19deg); }
+    56.82% { transform: none; }
+    59.09% { transform: skew(-0.13deg, -0.13deg); }
+    61.36% { transform: skew(-0.19deg, -0.19deg); }
+    63.64% { transform: skew(-0.19deg, -0.19deg); }
+    65.91% { transform: skew(-0.14deg, -0.14deg); }
+    68.18% { transform: skew(-0.07deg, -0.07deg); }
+    70.45% { transform: none; }
+    72.73% { transform: skew(0.05deg, 0.05deg); }
+    75% { transform: skew(0.07deg, 0.07deg); }
+    77.27% { transform: skew(0.07deg, 0.07deg); }
+    79.55% { transform: skew(0.05deg, 0.05deg); }
+    81.82% { transform: skew(0.02deg, 0.02deg); }
+    84.09% { transform: none; }
+    86.36% { transform: skew(-0.02deg, -0.02deg); }
+    88.64% { transform: skew(-0.02deg, -0.02deg); }
+    90.91% { transform: skew(-0.02deg, -0.02deg); }
+    93.18% { transform: skew(-0.02deg, -0.02deg); }
+    95.45% { transform: skew(-0.01deg, -0.01deg); }
+    97.73% { transform: none; }
     100% { transform: none; }
   }
   .ix-fade-out { opacity: 0; transition: opacity var(--motion-duration-ix) var(--motion-ease-in-quart); }
@@ -71,25 +109,37 @@ const site = await getSiteInfo();
 
 <script>
   // Entrances (live: Webflow IX2 "scroll into view").
-  const ixEls = document.querySelectorAll<HTMLElement>("[data-ix]");
-  const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
-  if ("IntersectionObserver" in window) {
-    const observers = new Map<string, IntersectionObserver>();
-    ixEls.forEach((el) => {
+  // Like IX2, an entrance fires when the element's LAYOUT box (offsetTop/
+  // offsetHeight, unaffected by transforms) enters the viewport, minus the
+  // optional offset. Watching the transformed box instead would be wrong: a
+  // "flip-top" section starts at rotateX(90deg), which collapses its box to a
+  // line at its middle, so a tall section (the All Services grid) would stay
+  // invisible until scrolled halfway; "up" ones would fire 100px late.
+  {
+    const pending = new Set<HTMLElement>();
+    const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
+    document.querySelectorAll<HTMLElement>("[data-ix]").forEach((el) => {
       if (el.dataset.ixMin && innerWidth < Number(el.dataset.ixMin)) { el.classList.add("ix-in"); el.style.transition = "none"; return; }
-      const offset = el.dataset.ixOffset || "0";
-      let io = observers.get(offset);
-      if (!io) {
-        io = new IntersectionObserver(
-          (entries, obs) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); obs.unobserve(e.target); } }),
-          { rootMargin: `0px 0px -${offset}% 0px`, threshold: 0 }
-        );
-        observers.set(offset, io);
-      }
-      io.observe(el);
+      pending.add(el);
     });
-  } else ixEls.forEach(show);
-  setTimeout(() => ixEls.forEach((el) => el.classList.add("ix-in")), 4000); // failsafe
+    const layoutTop = (el: HTMLElement) => { let y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop; return y; };
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const top = scrollY, bottom = scrollY + innerHeight;
+      pending.forEach((el) => {
+        if (!el.offsetParent && getComputedStyle(el).position !== "fixed") return; // display:none (or inside it)
+        const y = layoutTop(el);
+        const trigger = bottom - (innerHeight * Number(el.dataset.ixOffset || 0)) / 100;
+        if (y < trigger && y + el.offsetHeight > top) { pending.delete(el); show(el); }
+      });
+      if (!pending.size) { removeEventListener("scroll", queue); removeEventListener("resize", queue); }
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    check();
+  }
 
   // Lightbox (live: webflow.js w-lightbox). <a class="w-lightbox" href="full.jpg"
   // data-lightbox="group"> opens Webflow's own lightbox markup (styled by
