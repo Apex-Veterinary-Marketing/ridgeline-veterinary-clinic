@@ -17,7 +17,8 @@
 //   body[data-home-popup]          IX2 "Modal PopUp Home 2": the announcement
 //                                  popup (.modal-wrapper-2) shows on load; its
 //                                  button and × hide it ("Modal Close").
-//   .rm-trigger / .rm-widget       "How Did We Do?" review widget (IX2 RM *).
+//   .rm-trigger / .rm-widget       "How Did We Do?" review widget (IX2 RM *);
+//   .rm-modal.alt                  its inline copy on /howd-we-do.
 //   a[data-banner-social]          IX2 "Banner Social": hovering shows the
 //                                  Instagram icon (.social-icon-hp).
 //   .w-slider[data-slider]         Webflow slider (webflow.js w-slider): arrows,
@@ -342,18 +343,18 @@ const site = await getSiteInfo();
     addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(layout, 100); });
   });
 
-  // "How Did We Do?" review widget (footer; live IX2 RM *). .rm-trigger opens
-  // .rm-wrapper.main (RM Open), the × (.close) closes it and resets it (RM
-  // close). In the card, Like → review links (pug happy), Dislike → feedback
-  // form (pug sad); hovering an option grows its paw to 1.1 while its three
-  // decorations fly in from 48px below (RM Hover, desktop only); hovering a
-  // review platform grows its icon to 1.1 (RM Social Hover, desktop only).
-  document.querySelectorAll<HTMLElement>(".rm-widget").forEach((widget) => {
-    const wrap = widget.querySelector<HTMLElement>(".rm-wrapper.main");
-    const modal = widget.querySelector<HTMLElement>(".rm-modal.main");
-    if (!wrap || !modal) return;
-    const panels = [1, 2, 3].map((k) => widget.querySelector<HTMLElement>(`.rm-content._${k}`));
-    const pets = { neutral: widget.querySelector<HTMLElement>(".rm-pet.neutral"), happy: widget.querySelector<HTMLElement>(".rm-pet.happy"), sad: widget.querySelector<HTMLElement>(".rm-pet.sad") };
+  // "How Did We Do?" review widget (live IX2 RM *), in two forms: the footer
+  // popup (.rm-widget: .rm-trigger opens .rm-wrapper.main — RM Open — and the ×
+  // closes and resets it — RM close) and the inline card on /howd-we-do
+  // (.rm-modal.alt: always shown; its × just resets it, as on live). In either
+  // card, Like → review links (pug happy), Dislike → feedback form (pug sad);
+  // hovering an option grows its paw to 1.1 while its three decorations fly in
+  // from 48px below (RM Hover, desktop only); hovering a review platform grows
+  // its icon to 1.1 (RM Social Hover, desktop only).
+  const desktop = matchMedia("(min-width: 992px)");
+  const setupCard = (card: HTMLElement) => {
+    const panels = [1, 2, 3].map((k) => card.querySelector<HTMLElement>(`.rm-content._${k}`));
+    const pets = { neutral: card.querySelector<HTMLElement>(".rm-pet.neutral"), happy: card.querySelector<HTMLElement>(".rm-pet.happy"), sad: card.querySelector<HTMLElement>(".rm-pet.sad") };
     const fade = "opacity var(--motion-duration-slide) var(--motion-ease-webflow)";
     const showPanel = (i: number, pet: keyof typeof pets, instant = false) => {
       panels.forEach((p, k) => {
@@ -366,6 +367,36 @@ const site = await getSiteInfo();
       });
       setTimeout(() => (Object.keys(pets) as (keyof typeof pets)[]).forEach((k) => { const el = pets[k]; if (el) el.style.display = k === pet ? "inline-block" : "none"; }), instant ? 0 : 200);
     };
+    const reset = () => showPanel(0, "neutral", true);
+    reset(); // IX2 initial state (live): panel 1 (Like / Dislike), neutral pug
+    card.querySelector(".rm-options-link-block.like")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(1, "happy"); });
+    card.querySelector(".rm-options-link-block.dislike")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(2, "sad"); });
+    const from: Record<string, string> = { "rm-option-deco-1": "40px, 48px", "rm-option-deco-2": "0, 48px", "rm-option-deco-3": "-32px, 48px" };
+    card.querySelectorAll<HTMLElement>(".rm-options-link-block").forEach((a) => {
+      const paw = a.querySelector<HTMLElement>(".rm-options-image");
+      const decos = [...a.querySelectorAll<HTMLElement>("[class^=rm-option-deco-]")];
+      const t = "transform var(--motion-duration-slide) var(--motion-ease-webflow), opacity var(--motion-duration-slide) ease-in-out";
+      const rest = () => decos.forEach((d) => { d.style.transform = `translate3d(${from[d.classList[0]] ?? "0, 48px"}, 0)`; d.style.opacity = "0"; });
+      if (paw) paw.style.transition = t;
+      rest();
+      requestAnimationFrame(() => decos.forEach((d) => (d.style.transition = t)));
+      a.addEventListener("mouseenter", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1.1)"; decos.forEach((d) => { d.style.transform = "translate3d(0, 0, 0)"; d.style.opacity = "1"; }); });
+      a.addEventListener("mouseleave", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1)"; decos.forEach((d) => (d.style.opacity = "0")); setTimeout(() => { if (!a.matches(":hover")) rest(); }, 500); });
+    });
+    card.querySelectorAll<HTMLElement>(".rm-social-link-block").forEach((a) => {
+      const icon = a.querySelector<HTMLElement>(".rm-social-icon-wrapper");
+      if (!icon) return;
+      icon.style.transition = "transform var(--motion-duration-base) ease-in-out";
+      a.addEventListener("mouseenter", () => { if (desktop.matches) icon.style.transform = "scale(1.1)"; });
+      a.addEventListener("mouseleave", () => (icon.style.transform = ""));
+    });
+    return reset;
+  };
+  document.querySelectorAll<HTMLElement>(".rm-widget").forEach((widget) => {
+    const wrap = widget.querySelector<HTMLElement>(".rm-wrapper.main");
+    const modal = widget.querySelector<HTMLElement>(".rm-modal.main");
+    if (!wrap || !modal) return;
+    const reset = setupCard(modal);
     const open = () => {
       wrap.classList.add("rm-anim");
       wrap.style.opacity = "0";
@@ -377,39 +408,19 @@ const site = await getSiteInfo();
     const close = () => {
       wrap.style.opacity = "0";
       modal.style.transform = "scale(0.8)";
-      setTimeout(() => { wrap.style.display = "none"; showPanel(0, "neutral", true); }, 500);
+      setTimeout(() => { wrap.style.display = "none"; reset(); }, 500);
     };
-    // IX2 initial state (live): panel 1 (Like / Dislike) and the neutral pug.
-    showPanel(0, "neutral", true);
     document.querySelectorAll<HTMLElement>(".rm-trigger").forEach((t) => t.addEventListener("click", (e) => {
       // a .rm-trigger that is a real link (e.g. "Write A Review") still opens the widget, like on live
       e.preventDefault();
       open();
     }));
-    widget.querySelector(".close")?.addEventListener("click", close);
+    modal.querySelector(".close")?.addEventListener("click", close);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrap.style.display === "flex") close(); });
-    widget.querySelector(".rm-options-link-block.like")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(1, "happy"); });
-    widget.querySelector(".rm-options-link-block.dislike")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(2, "sad"); });
-    const desktop = matchMedia("(min-width: 992px)");
-    const from: Record<string, string> = { "rm-option-deco-1": "40px, 48px", "rm-option-deco-2": "0, 48px", "rm-option-deco-3": "-32px, 48px" };
-    widget.querySelectorAll<HTMLElement>(".rm-options-link-block").forEach((a) => {
-      const paw = a.querySelector<HTMLElement>(".rm-options-image");
-      const decos = [...a.querySelectorAll<HTMLElement>("[class^=rm-option-deco-]")];
-      const t = "transform var(--motion-duration-slide) var(--motion-ease-webflow), opacity var(--motion-duration-slide) ease-in-out";
-      const rest = () => decos.forEach((d) => { d.style.transform = `translate3d(${from[d.classList[0]] ?? "0, 48px"}, 0)`; d.style.opacity = "0"; });
-      if (paw) paw.style.transition = t;
-      rest();
-      requestAnimationFrame(() => decos.forEach((d) => (d.style.transition = t)));
-      a.addEventListener("mouseenter", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1.1)"; decos.forEach((d) => { d.style.transform = "translate3d(0, 0, 0)"; d.style.opacity = "1"; }); });
-      a.addEventListener("mouseleave", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1)"; decos.forEach((d) => (d.style.opacity = "0")); setTimeout(() => { if (!a.matches(":hover")) rest(); }, 500); });
-    });
-    widget.querySelectorAll<HTMLElement>(".rm-social-link-block").forEach((a) => {
-      const icon = a.querySelector<HTMLElement>(".rm-social-icon-wrapper");
-      if (!icon) return;
-      icon.style.transition = "transform var(--motion-duration-base) ease-in-out";
-      a.addEventListener("mouseenter", () => { if (desktop.matches) icon.style.transform = "scale(1.1)"; });
-      a.addEventListener("mouseleave", () => (icon.style.transform = ""));
-    });
+  });
+  document.querySelectorAll<HTMLElement>(".rm-modal.alt").forEach((card) => {
+    const reset = setupCard(card);
+    card.querySelector(".close")?.addEventListener("click", reset);
   });
 
   // Announcement popup (live IX2 "Modal PopUp Home 2" on the homepage: shown
