@@ -6,6 +6,7 @@ metaDescription: "Discover five essential winter care tips to keep your pets saf
 postSummary: "Winter can be tough on pets, but with a few simple steps, you can keep them safe and warm. From protecting their paws from icy sidewalks to adjusting their diet and exercise routine, this blog shares five practical tips for pet parents during the colder months."
 postThumbnail: "../../assets/blog/january-5-winter-care-tips-to-keep-your-pets-safe-and-comfortable.avif"
 createdOn: 2025-03-06T23:42:30.453Z
+webflowSlug: "january--5-winter-care-tips-to-keep-your-pets-safe-and-comfortable"
 publishedOn: 2025-03-07T00:00:15.233Z
 ---
 

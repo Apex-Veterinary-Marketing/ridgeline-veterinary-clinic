@@ -116,6 +116,7 @@ const blog = defineCollection({
       monthLabel: z.string().optional(), // legacy display override for the date
       createdOn: z.coerce.date().optional(), // Webflow item creation time (live tie-break sort)
       publishedOn: z.coerce.date().optional(), // Webflow "Published On" — the date the live post page shows (Arizona time)
+      webflowSlug: z.string().optional(), // the live URL slug when Webflow's has a "--" (file names allow single hyphens only)
     }),
 });
 

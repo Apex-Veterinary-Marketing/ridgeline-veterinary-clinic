@@ -87,7 +87,8 @@ const catSlug = {};
   let n = 0;
   for (const p of blogs) {
     const f = p.fieldData;
-    // Webflow allows "--" in slugs; the blog contract doesn't (old URLs 301, see astro.config.mjs).
+    // Webflow allows "--" in slugs; the blog file-name contract doesn't — the file
+    // gets single hyphens and `webflowSlug` keeps the live URL (postHref/postSlug).
     const slug = f.slug.replace(/-{2,}/g, "-");
     const thumb = f["post-thumbnail-image"]?.url && (await download(f["post-thumbnail-image"].url, "blog", slug));
     const date = (f.date || p.createdOn).slice(0, 10);
@@ -101,8 +102,9 @@ const catSlug = {};
       f["post-thumbnail-image"]?.alt && `thumbnailAlt: ${q(f["post-thumbnail-image"].alt)}`,
       (f.category || []).length && `category: [${f.category.map((c) => q(catSlug[c])).join(", ")}]`,
       `createdOn: ${p.createdOn}`,
+      slug !== f.slug && `webflowSlug: ${q(f.slug)}`,
       p.lastPublished && `publishedOn: ${p.lastPublished}`,
-    ], fixTel(f["post-body"]).replace(/\b760-507-1500\b/g, "(760) 507-1500")); // one display format for the practice phone
+    ], fixTel(f["post-body"])); // body text verbatim (incl. the live posts' own phone spellings)
     n++;
   }
   console.log("posts", n);

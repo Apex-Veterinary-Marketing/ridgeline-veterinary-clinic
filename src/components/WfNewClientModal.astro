@@ -1,0 +1,33 @@
+---
+// "New Client" modal of the live New Client Form pages (Webflow modal-wrapper-2
+// e3faf427…c24e, rich-text-block new-client), placed after the footer as live.
+//   /new-client-form            — inline display:none, and its PAGE_FINISH IX2
+//                                 ("Show New Client PopUp") only sets display:none,
+//                                 so live never shows it: `hidden`.
+//   /formulario-de-nuevo-cliente — no inline style and no IX2 on that page, so the
+//                                 class's display:flex shows it on load. Live, its
+//                                 buttons have no interaction there (the close
+//                                 events are bound to the English page only);
+//                                 here "Continue to Website" and × close it
+//                                 (WebflowInteractions, data-new-client-modal).
+// The text is the same English copy on both live pages.
+import { getSiteInfo } from "../lib/data/site";
+import { phoneHref } from "../lib/utils/phone";
+
+interface Props { hidden?: boolean }
+const { hidden = false } = Astro.props;
+const tel = phoneHref(await getSiteInfo());
+---
+
+<div class="modal-wrapper-2" data-new-client-modal style={hidden ? "display:none" : undefined}>
+<div class="modal-2">
+<img src="/images/site/happy-removebg-preview.png" loading="lazy" alt="" class="modal-popup-image hide" />
+<div class="modal-popup-content">
+<div class="rich-text-block new-client w-richtext">
+<p>To get started with the New Client Form, please call us at 760-507-1500 to set up your appointment.</p>
+<p>Remember, we can’t accept the form until you schedule a visit! Your pet needs an examination by one of our doctors to be considered an established client.</p></div>
+<a href={tel} class="button w-button">Call Us Now</a>
+<div class="mt-1">
+<a href="#" class="button-3 button-inline-block w-button">Continue to Website</a></div></div>
+<div class="modal-popup-background-deco"></div>
+<div class="modal-close-2">×</div></div></div>

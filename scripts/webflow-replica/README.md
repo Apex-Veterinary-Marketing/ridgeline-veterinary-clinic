@@ -33,7 +33,8 @@ Pages:
   `clean.mjs` makes a downloaded page readable.
 - `import-cms.mjs people.json blogs.json` imports the Webflow CMS (Doctors, Staff
   Members, Categories, Blogs — published items only) into src/content, images into
-  src/assets. Two "--" blog slugs are normalized (301s in astro.config.mjs).
+  src/assets. Two live blog slugs have a "--": their files use single hyphens
+  (blog contract) and `webflowSlug` keeps the exact live URL (no redirect).
 - `compare-harness.js` is the side-by-side layout diff used to verify pages in Chrome
   (capture on 127.0.0.1, carry the snapshots to the live site in the URL hash, diff
   there). `image-map.json` maps local image names to their Webflow CDN URLs.

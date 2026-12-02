@@ -6,6 +6,7 @@ import WfCtaSection from "../components/WfCtaSection.astro";
 import WfReviewsSection from "../components/WfReviewsSection.astro";
 import WfOfficeHours from "../components/WfOfficeHours.astro";
 import GfEmbed from "../components/GfEmbed.astro";
+import WfNewClientModal from "../components/WfNewClientModal.astro";
 ---
 
 <BaseLayout title={"New Client Form"} titleTemplate="full" description={"The Best Vet Care in Cathedral City, CA For Your Pet By Experienced Professionals. Call Today To Make An Appointment! Call Us Today At (760) 507-1500!"}>
@@ -29,4 +30,5 @@ import GfEmbed from "../components/GfEmbed.astro";
 <WfOfficeHours />
 
 </div>
+<WfNewClientModal slot="after-footer" hidden />
 </BaseLayout>

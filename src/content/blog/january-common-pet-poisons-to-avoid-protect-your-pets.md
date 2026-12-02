@@ -6,6 +6,7 @@ metaDescription: "Learn about common pet poisons found at home, their symptoms, 
 postSummary: "Household items like certain foods, medications, and plants can be toxic to pets. This blog highlights common pet poisons, their symptoms, and prevention tips to protect your furry friends from harm."
 postThumbnail: "../../assets/blog/january-common-pet-poisons-to-avoid-protect-your-pets.jpeg"
 createdOn: 2025-03-06T23:42:31.648Z
+webflowSlug: "january--common-pet-poisons-to-avoid-protect-your-pets"
 publishedOn: 2025-03-07T00:00:15.233Z
 ---
 

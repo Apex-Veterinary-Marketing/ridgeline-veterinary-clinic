@@ -74,9 +74,6 @@ export default defineConfig({
     "/doctors/dr-leigh-kirk": "/meet-the-team",
     "/doctors/dr-peter-eddy": "/meet-the-team",
     "/categories/health": "/blog",
-    // Webflow slugs with a double hyphen (the blog contract allows single hyphens only).
-    "/blog/january--5-winter-care-tips-to-keep-your-pets-safe-and-comfortable": "/blog/january-5-winter-care-tips-to-keep-your-pets-safe-and-comfortable",
-    "/blog/january--common-pet-poisons-to-avoid-protect-your-pets": "/blog/january-common-pet-poisons-to-avoid-protect-your-pets",
     // Drafted on Webflow (404 there) but still linked from a hidden button on
     // General Information Request.
     "/make-an-appointment": "/general-requests",

@@ -40,7 +40,10 @@ const site = await getSiteInfo();
   .w-mod-js [data-ix]:not(.ix-in) { opacity: 0; }
   .w-mod-js [data-ix="up"]:not(.ix-in) { transform: translate3d(0, var(--ix-distance), 0); }
   .w-mod-js [data-ix="left"]:not(.ix-in) { transform: translate3d(calc(-1 * var(--ix-distance)), 0, 0); }
-  .w-mod-js [data-ix="right"]:not(.ix-in) { transform: translate3d(var(--ix-distance), 0, 0); }
+  /* Slide In Right: like IX2, only opacity:0 until it fires; the 100px offset is
+     applied at that moment (.ix-from) and animated away. Pre-shifting it would push
+     right-column elements 100px past a phone's width and widen the layout viewport. */
+  .w-mod-js [data-ix="right"].ix-from { transform: translate3d(var(--ix-distance), 0, 0); transition: none; }
   .w-mod-js [data-ix="flip-top"]:not(.ix-in) { transform: rotateX(90deg); }
   .content-block.ix-in.ix-out { opacity: 0; transition: opacity var(--motion-duration-ix) var(--motion-ease-in-quart); }
   .ix-jello { animation: wf-jello var(--motion-duration-jello) var(--motion-ease-linear) both; }
@@ -118,7 +121,10 @@ const site = await getSiteInfo();
   // invisible until scrolled halfway; "up" ones would fire 100px late.
   {
     const pending = new Set<HTMLElement>();
-    const show = (el: HTMLElement) => setTimeout(() => el.classList.add("ix-in"), Number(el.dataset.ixDelay || 0));
+    const show = (el: HTMLElement) => setTimeout(() => {
+      if (el.dataset.ix === "right") { el.classList.add("ix-from"); void el.offsetWidth; el.classList.remove("ix-from"); }
+      el.classList.add("ix-in");
+    }, Number(el.dataset.ixDelay || 0));
     document.querySelectorAll<HTMLElement>("[data-ix]").forEach((el) => {
       if (el.dataset.ixMin && innerWidth < Number(el.dataset.ixMin)) { el.classList.add("ix-in"); el.style.transition = "none"; return; }
       pending.add(el);
@@ -439,6 +445,14 @@ const site = await getSiteInfo();
       }));
     }
   }
+
+  // New Client Form modal (WfNewClientModal): "Continue to Website" and × hide it.
+  document.querySelectorAll<HTMLElement>("[data-new-client-modal]").forEach((modal) => {
+    modal.querySelectorAll<HTMLElement>(".button-3, .modal-close-2").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      modal.style.display = "none";
+    }));
+  });
 
   // IX2 "Banner Social": hovering the Instagram banner shows its icon (stays shown).
   document.querySelectorAll<HTMLElement>("a[data-banner-social]").forEach((a) => {

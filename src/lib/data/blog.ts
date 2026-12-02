@@ -12,7 +12,10 @@ const showScheduled = import.meta.env.SHOW_SCHEDULED === "1" || process.env.SHOW
 // docs/BLOG-POST-CONTRACT.md); a fork that calls it "Resources" renames
 // src/pages/blog/ AND changes this one constant — every link follows it.
 export const BLOG_BASE = "/blog";
-export const postHref = (post: { id: string }) => `${BLOG_BASE}/${post.id}`;
+// The URL slug: the file name, or the live Webflow slug when it has a "--"
+// (the file-name contract allows single hyphens only).
+export const postSlug = (post: { id: string; data?: { webflowSlug?: string } }) => post.data?.webflowSlug ?? post.id;
+export const postHref = (post: { id: string; data?: { webflowSlug?: string } }) => `${BLOG_BASE}/${postSlug(post)}`;
 
 export function isPublished(post: CollectionEntry<"blog">, now = new Date()) {
   return !post.data.draft && post.data.pubDate.getTime() <= now.getTime();
@@ -42,7 +45,7 @@ export async function getPublishingSchedule() {
 // come back automatically on the first build after its pubDate — so content
 // can link ahead to a scheduled post without shipping a broken link.
 export async function unlinkScheduledArticles(html: string) {
-  const live = new Set((await getAllPosts()).map((p) => p.id));
+  const live = new Set((await getAllPosts()).map(postSlug));
   const base = BLOG_BASE.replace(/[/.]/g, "\\$&");
   const link = new RegExp(`<a href="${base}/([a-z0-9-]+)/?"[^>]*>([\\s\\S]*?)</a>`, "g");
   return html.replace(link, (match, slug, text) => (live.has(slug) ? match : text));
