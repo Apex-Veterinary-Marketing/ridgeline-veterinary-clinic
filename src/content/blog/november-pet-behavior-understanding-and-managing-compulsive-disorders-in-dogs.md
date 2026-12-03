@@ -2,7 +2,7 @@
 name: " Pet Behavior: Understanding and Managing Compulsive Disorders in Dogs"
 pubDate: 2023-09-27
 titleTag: "Managing Compulsive Disorders in Dogs: Helping Your Pet at Ridgeline Veterinary Clinic, 68100 Ramon Road Suite A7/8 Cathedral City, CA 92234"
-metaDescription: "At Ridgeline Veterinary Clinic in [ADDRESS], we understand the importance of a healthy pet. Learn about compulsive disorders in dogs, their signs, and how to manage them."
+metaDescription: "At Ridgeline Veterinary Clinic in Cathedral City, CA, we understand the importance of a healthy pet. Learn about compulsive disorders in dogs, their signs, and how to manage them."
 postSummary: "Compulsive disorders in dogs are repetitive behaviors caused by stress, anxiety, or boredom. They can have a significant impact on a dog's quality of life. Common signs include repetitive actions with no purpose, and behaviors that persist even when not rewarded."
 postThumbnail: "../../assets/blog/november-pet-behavior-understanding-and-managing-compulsive-disorders-in-dogs.jpg"
 createdOn: 2023-09-27T16:19:00.636Z
