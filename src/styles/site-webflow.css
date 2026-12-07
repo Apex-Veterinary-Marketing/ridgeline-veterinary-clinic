@@ -3878,6 +3878,7 @@ blockquote {
 
 .rich-text-block.new-client {
   font-size: 16.5px;
+  color: var(--white);
 }
 
 .rich-text-block.show {
