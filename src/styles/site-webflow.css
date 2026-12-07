@@ -4848,6 +4848,10 @@ blockquote {
   color: var(--text);
 }
 
+.surcharge-bold {
+  font-weight: 700;
+}
+
 .line-divider-info {
   background-color: var(--wf-c5c5c5);
   width: 6em;
