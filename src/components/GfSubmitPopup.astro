@@ -1,0 +1,68 @@
+---
+// Thank-you popup for the General Information Request form. The form's
+// confirmation redirects its iframe to /general-requests-thank-you, which posts
+// "ridgeline-form-submitted" to this page; this popup then opens over the page.
+---
+
+<div class="gf-submit-popup" data-gf-submit-popup hidden role="dialog" aria-modal="true" aria-labelledby="gf-submit-popup-title">
+  <div class="gf-submit-popup-card">
+    <button type="button" class="gf-submit-popup-close" data-gf-submit-close aria-label="Close">&times;</button>
+    <h2 id="gf-submit-popup-title" class="gf-submit-popup-title">Thank you!</h2>
+    <p>Please allow our team time to respond and kindly avoid sending duplicate messages through multiple communication channels. One of our staff members will reach out to you as soon as possible.</p>
+    <p>Thank you for your patience!</p>
+    <button type="button" class="button button-cta w-button" data-gf-submit-close>Close</button>
+  </div>
+</div>
+
+<style>
+  .gf-submit-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .gf-submit-popup[hidden] { display: none; }
+  .gf-submit-popup-card {
+    position: relative;
+    max-width: 520px;
+    width: 100%;
+    padding: 36px 32px 28px;
+    background: #fff;
+    border-radius: 12px;
+    color: #222;
+    font-size: 16px;
+    line-height: 1.5;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  }
+  .gf-submit-popup-title { margin: 0 0 14px; font-size: 28px; }
+  .gf-submit-popup-card p { margin: 0 0 14px; }
+  .gf-submit-popup-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    border: 0;
+    background: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    color: #444;
+  }
+</style>
+
+<script>
+  const popup = document.querySelector<HTMLElement>("[data-gf-submit-popup]");
+  const show = () => { if (popup) popup.hidden = false; };
+  const hide = () => { if (popup) popup.hidden = true; };
+  window.addEventListener("message", (e) => {
+    // Accept only messages from this same site's thank-you page in the form iframe.
+    if (e.origin !== window.location.origin) return;
+    if (e.data?.message !== "ridgeline-form-submitted") return;
+    show();
+  });
+  document.querySelectorAll<HTMLElement>("[data-gf-submit-close]").forEach((el) => el.addEventListener("click", hide));
+  popup?.addEventListener("click", (e) => { if (e.target === popup) hide(); });
+</script>

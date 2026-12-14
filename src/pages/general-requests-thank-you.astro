@@ -22,3 +22,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </div></div>
 </div>
 </BaseLayout>
+
+<script>
+  // This page loads inside the General Information Request iframe after a submit.
+  // Tell the page that embeds it, which then shows the thank-you popup.
+  if (window.parent !== window) {
+    window.parent.postMessage({ message: "ridgeline-form-submitted" }, window.location.origin);
+  }
+</script>
