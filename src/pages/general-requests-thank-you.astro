@@ -1,0 +1,24 @@
+---
+// Thank-you page shown inside the General Information Request iframe after a
+// submit. Gravity Forms redirects the embedded form here (confirmation set in
+// WordPress on form 909).
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title={"Thank You"} titleTemplate="full" description={"Thank you for contacting Ridgeline Veterinary Clinic. One of our staff members will reach out to you as soon as possible."}>
+<div class="main-wrapper">
+<div class="page-header gir">
+<div class="container">
+<h1 class="page-title">Thank You!</h1></div>
+<img src="/images/site/hero-deco-2-pumpkins-fall-white.svg" alt="" class="waves-divider" />
+<img src="/images/site/hero-deco-2.svg" alt="" class="waves-divider waves-divider-mobile" /></div>
+<div data-ix="flip-top" class="generic-section">
+<div class="container">
+<div class="rich-text-block-2 w-richtext">
+<p>Please allow our team time to respond and kindly avoid sending duplicate messages through multiple communication channels. One of our staff members will reach out to you as soon as possible.</p>
+<p>Thank you for your patience!</p></div>
+<a href="/" class="button button-cta w-inline-block">
+<div>Back to Home</div></a>
+</div></div>
+</div>
+</BaseLayout>
