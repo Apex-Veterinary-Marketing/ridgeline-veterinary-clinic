@@ -112,7 +112,7 @@ export const siteInfo: SiteInfo = {
   googleWidgetId: "ChIJ9aSbtIYd24AR2DVWNDXe2-w",
   footerAbout:
     "Ridgeline Veterinary Clinic proudly serves Cathedral City, Palm Springs and the entire Coachella Valley with high-quality, owner-operated veterinary care.",
-  url: "https://www.ridgelinevetclinic.com",
+  url: "https://ridgelinevetclinic.com",
   logoWhite: "/images/site/RIDGELINE-2.jpeg",
   logoColor: "/images/site/RIDGELINE-2.jpeg",
 };
