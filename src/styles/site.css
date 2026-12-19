@@ -186,3 +186,27 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 .card.blog-post:hover .arrow-large {
   transform: translateX(6px);
 }
+
+/* ---------------------------------------------------------------------------
+ * Seasonal hero divider on tablet and phone (client request, Dec 2026).
+ * At 100% width the holiday art (trees, snowmen) shrinks to a few pixels, and
+ * the phone layout swapped in the plain mountain strip. Below 992px the
+ * seasonal strip is drawn taller and cropped at the sides (object-fit, no
+ * overflow), keeping the middle of the art, where the seasonal figures are.
+ * ------------------------------------------------------------------------ */
+@media screen and (max-width: 991px) {
+  .waves-divider:not(.waves-divider-mobile):not(.contact-us) {
+    height: 190px;
+    object-fit: cover;
+    object-position: 58% 100%;
+  }
+}
+@media screen and (max-width: 767px) {
+  .waves-divider:not(.waves-divider-mobile):not(.contact-us) {
+    display: block;
+    height: 130px;
+  }
+  .waves-divider.waves-divider-mobile {
+    display: none;
+  }
+}
